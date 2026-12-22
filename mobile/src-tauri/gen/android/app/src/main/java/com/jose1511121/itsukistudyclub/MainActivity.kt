@@ -1,6 +1,5 @@
 package com.jose1511121.itsukistudyclub
 
-import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -21,11 +20,10 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 
 class MainActivity : TauriActivity() {
-
-  private var authDialogShowing = false
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
@@ -63,37 +61,42 @@ class MainActivity : TauriActivity() {
     }
   }
 
-  /** Google refuses OAuth inside embedded WebViews ("not secure" / hangs). */
-  internal fun isBlockedAuthUrl(uri: Uri): Boolean {
-    val host = uri.host?.lowercase() ?: return false
-    if (host == "accounts.google.com" || host == "accounts.youtube.com") return true
-    if ((host == "itsukistudyclub.com" || host.endsWith(".itsukistudyclub.com")) &&
-      uri.path?.startsWith("/auth/google") == true
-    ) {
-      return true
+  /**
+   * Google blocks its sign-in page inside embedded WebViews (it shows "not secure"
+   * or hangs), so the Google flow is opened in the phone's real browser instead.
+   * That browser keeps the session, so from now on the app opens the site there.
+   */
+  internal fun handOffGoogleLogin(clickedUrl: String? = null) {
+    val prefs = getSharedPreferences(LauncherActivity.PREFS_NAME, MODE_PRIVATE)
+    val target = if (clickedUrl != null && isSiteGoogleEndpoint(clickedUrl)) {
+      clickedUrl
+    } else {
+      BrowserTabs.GOOGLE_LOGIN
     }
-    return false
+    prefs.edit().putBoolean(LauncherActivity.KEY_BROWSER_MODE, true).apply()
+    if (BrowserTabs.open(this, target)) {
+      finish()
+    } else {
+      prefs.edit().putBoolean(LauncherActivity.KEY_BROWSER_MODE, false).apply()
+      Toast.makeText(this, "No browser available to sign in with Google", Toast.LENGTH_LONG).show()
+    }
   }
 
-  internal fun showGoogleBlockedDialog() {
-    if (isFinishing || isDestroyed || authDialogShowing) return
-    authDialogShowing = true
-    val message =
-      "Google no permite iniciar sesión dentro de esta app: por eso su página dice \"no seguro\" o se queda cargando.\n\n" +
-        "Usa tu correo y contraseña en esta pantalla.\n\n" +
-        "Google does not allow signing in inside embedded apps like this one, so its page shows \"not secure\" or hangs. " +
-        "Please use your email and password on this screen instead.\n\n" +
-        "¿Creaste tu cuenta con Google? Usa \"Forgot password?\" con tu código de recuperación, o escribe a support@itsukistudyclub.com."
-    AlertDialog.Builder(this)
-      .setTitle("Inicio con Google no disponible / Google sign-in unavailable")
-      .setMessage(message)
-      .setPositiveButton("OK", null)
-      .setOnDismissListener { authDialogShowing = false }
-      .show()
+  internal fun isGoogleAuthUrl(uri: Uri): Boolean {
+    val host = uri.host?.lowercase() ?: return false
+    if (host == "accounts.google.com" || host == "accounts.youtube.com") return true
+    return isSiteGoogleEndpoint(uri.toString())
+  }
+
+  private fun isSiteGoogleEndpoint(url: String): Boolean {
+    val uri = Uri.parse(url)
+    val host = uri.host?.lowercase() ?: return false
+    return (host == "itsukistudyclub.com" || host.endsWith(".itsukistudyclub.com")) &&
+      uri.path?.startsWith("/auth/google") == true
   }
 }
 
-/** Forwards everything to wry's client, blocking only Google's sign-in pages. */
+/** Forwards everything to wry's client; hands Google's sign-in over to the real browser. */
 class ItsukiWebViewClient(
   private val activity: MainActivity,
   private val base: WebViewClient,
@@ -102,8 +105,8 @@ class ItsukiWebViewClient(
     base.shouldInterceptRequest(view, request)
 
   override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-    if (activity.isBlockedAuthUrl(request.url)) {
-      activity.showGoogleBlockedDialog()
+    if (activity.isGoogleAuthUrl(request.url)) {
+      activity.handOffGoogleLogin(request.url.toString())
       return true
     }
     return base.shouldOverrideUrlLoading(view, request)

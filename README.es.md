@@ -60,17 +60,19 @@ makensis installer.nsi
 
 ## Android (experiment)
 
-- Descarga `ItsukiStudyClub-Android-1.0.1.apk` desde la página de [Releases](../../releases) y ábrelo en el teléfono.
+- Descarga `ItsukiStudyClub-Android-1.0.2.apk` desde la página de [Releases](../../releases) y ábrelo en el teléfono.
 - Android pedirá permitir instalar apps desconocidas para el navegador/archivos: acéptalo, instala y listo.
 - **Android 7.0+ (API 24), teléfonos arm64** (la mayoría de los teléfonos de los últimos años). Unos 6 MB.
 - Solo pide permiso de Internet. Está firmado con clave propia (no es de Google Play), así que Play Protect puede
   avisar: toca "Instalar de todos modos" / "Más detalles" → "Instalar de todos modos".
 - La app abre `https://itsukistudyclub.com/` en el WebView del sistema. Los enlaces a otras webs se abren en el
   navegador; el login, los pagos con Stripe, los videos y el chat siguen siendo los del sitio oficial.
-- **Inicia sesión con correo y contraseña.** Google bloquea su página de login dentro de navegadores integrados como
-  el WebView de esta app, así que "Continue with Google" dice "no seguro" o se queda cargando. La app intercepta ese
-  botón y muestra un aviso en vez de abrir Google. Si creaste tu cuenta con Google, usa "Forgot password?" con el
-  código de recuperación que guardaste al registrarte, o escribe a support@itsukistudyclub.com.
+- **El inicio de sesión con Google funciona a través del navegador real del teléfono.** Google no permite su página
+  de login dentro de navegadores integrados como el WebView de esta app (dice "no seguro" o se queda cargando), así
+  que al tocar "Continue with Google" la app abre el sitio oficial en Chrome (pestaña personalizada) o tu navegador
+  predeterminado. Inicia sesión con Google ahí: la sesión queda guardada en ese navegador y, a partir de entonces, la
+  app abre el sitio ahí al abrirla. También puedes seguir iniciando sesión con correo y contraseña dentro de la app
+  (sin avisos de error). Para volver a la vista integrada, borra los datos de la app en Ajustes de Android.
 - Los enlaces que abren pestaña nueva y las ventanas emergentes se abren dentro de la app (sitio, Stripe, Cloudflare)
   o en el navegador del teléfono (otras webs). Las cookies de sesión, incluidas las de terceros, se conservan para que
   sigas con la sesión iniciada.

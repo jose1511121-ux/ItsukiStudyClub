@@ -112,17 +112,19 @@ Release signing reads `src-tauri/gen/android/keystore.properties` (not committed
 
 ### Android (experiment)
 
-- Download `ItsukiStudyClub-Android-1.0.1.apk` from the [Releases page](../../releases) and open it on the phone.
+- Download `ItsukiStudyClub-Android-1.0.2.apk` from the [Releases page](../../releases) and open it on the phone.
 - Android will ask to allow installing unknown apps for your browser/file manager: allow it, install, done.
 - **Android 7.0+ (API 24), arm64 phones** (most phones from the last few years). About 6 MB.
 - Only needs the Internet permission. It is signed with its own key (not from Google Play), so Play Protect may show
   a warning: tap "Install anyway" / "More details" → "Install anyway".
 - The app opens `https://itsukistudyclub.com/` in the system WebView. Links to other sites open in your browser;
   sign-in, Stripe payments, videos and chat all stay on the official site.
-- **Sign in with email and password.** Google blocks its sign-in page inside embedded browsers such as this app's
-  WebView, so "Continue with Google" shows "not secure" or hangs. The app catches that button and shows a notice
-  instead of opening Google. If you created your account with Google, use "Forgot password?" with the recovery code
-  you saved when signing up, or write to support@itsukistudyclub.com.
+- **Google sign-in works through the phone's real browser.** Google does not allow its sign-in page inside embedded
+  browsers such as this app's WebView (it shows "not secure" or hangs), so when you tap "Continue with Google" the
+  app opens the official site in Chrome (Custom Tab) or your default browser instead. Sign in with Google there; the
+  session stays saved in that browser and, from then on, launching the app opens the site there. You can still sign
+  in with email and password inside the app itself (no error dialogs are shown). To return to the in-app view, clear
+  the app's data in Android settings.
 - Links that would open a new tab and popups open inside the app (site, Stripe, Cloudflare) or in the phone browser
   (other sites). Session cookies, including third-party ones, are kept so you stay signed in.
 
