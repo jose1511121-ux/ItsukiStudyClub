@@ -4,10 +4,3 @@
 *.pdb
 *.log
 
-# Android (mobile) build output
-/mobile/src-tauri/target/
-/mobile/src-tauri/gen/schemas/
-/mobile/src-tauri/gen/android/build/
-/mobile/src-tauri/gen/android/app/build/
-/mobile/src-tauri/gen/android/.gradle/
-/mobile/src-tauri/gen/android/local.properties
