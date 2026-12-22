@@ -1,7 +1,10 @@
-# Itsuki Study Club — Desktop (Rust)
+# Itsuki Study Club — Desktop + Android (experiment) (Rust)
 
 Cliente de escritorio nativo y ligero para **https://itsukistudyclub.com/** hecho en Rust
 (`tao` + `wry` / WebView2). No es Electron: el ejecutable pesa **~1 MB** y el instalador **~0.9 MB**.
+
+También hay una **app para Android (experiment)** en [`mobile/`](mobile/), hecha en Rust + [Tauri v2](https://v2.tauri.app/)
+con el WebView del sistema. El APK pesa **~6 MB** y solo carga el sitio oficial (y sus páginas de login / Stripe).
 
 ## Qué hace
 
@@ -54,6 +57,17 @@ makensis installer.nsi
 - Accesos directos: Escritorio y Menú Inicio
 - Datos: `%LOCALAPPDATA%\ItsukiStudyClub\`
 - Desinstalar: Configuración → Aplicaciones, o el acceso directo "Desinstalar Itsuki Study Club".
+
+## Android (experiment)
+
+- Descarga `ItsukiStudyClub-Android-1.0.0.apk` desde la página de [Releases](../../releases) y ábrelo en el teléfono.
+- Android pedirá permitir instalar apps desconocidas para el navegador/archivos: acéptalo, instala y listo.
+- **Android 7.0+ (API 24), teléfonos arm64** (la mayoría de los teléfonos de los últimos años). Unos 6 MB.
+- Solo pide permiso de Internet. Está firmado con clave propia (no es de Google Play), así que Play Protect puede
+  avisar: toca "Instalar de todos modos" / "Más detalles" → "Instalar de todos modos".
+- La app abre `https://itsukistudyclub.com/` en el WebView del sistema. Los enlaces a otras webs se abren en el
+  navegador; el login, los pagos con Stripe, los videos y el chat siguen siendo los del sitio oficial.
+- Experimental: si el popup de login con Google no funciona dentro del WebView, usa el login con correo/contraseña.
 
 ## Aviso importante
 
