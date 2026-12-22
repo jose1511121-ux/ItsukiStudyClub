@@ -7,8 +7,9 @@ An **unofficial, experimental** desktop client for [itsukistudyclub.com](https:/
 with [`tao`](https://crates.io/crates/tao) + [`wry`](https://crates.io/crates/wry) (WebView2). It is not Electron: the
 executable is about **1 MB** and the installer about **0.9 MB**.
 
-There is also an **Android app (experiment)** in [`mobile/`](mobile/): Rust + [Tauri v2](https://v2.tauri.app/) using the
-Android system WebView. The APK is about **6 MB** and only loads the official site (plus its sign-in / Stripe pages).
+There is also an **Android app (experiment)** in [`mobile/`](mobile/): Rust + [Tauri v2](https://v2.tauri.app/). The
+APK is about **6 MB** and opens the official site in the phone's browser (with an integrated WebView fallback), so
+Google sign-in works and the session stays signed in.
 
 > **This is not an official app.** It is not affiliated with, endorsed by or connected to Itsuki Study Club or its
 > creator. It is an experiment: a small native window around the official website. It was built with AI assistance by
@@ -112,21 +113,20 @@ Release signing reads `src-tauri/gen/android/keystore.properties` (not committed
 
 ### Android (experiment)
 
-- Download `ItsukiStudyClub-Android-1.0.2.apk` from the [Releases page](../../releases) and open it on the phone.
+- Download `ItsukiStudyClub-Android-1.1.0.apk` from the [Releases page](../../releases) and open it on the phone.
 - Android will ask to allow installing unknown apps for your browser/file manager: allow it, install, done.
 - **Android 7.0+ (API 24), arm64 phones** (most phones from the last few years). About 6 MB.
 - Only needs the Internet permission. It is signed with its own key (not from Google Play), so Play Protect may show
   a warning: tap "Install anyway" / "More details" → "Install anyway".
-- The app opens `https://itsukistudyclub.com/` in the system WebView. Links to other sites open in your browser;
-  sign-in, Stripe payments, videos and chat all stay on the official site.
-- **Google sign-in works through the phone's real browser.** Google does not allow its sign-in page inside embedded
-  browsers such as this app's WebView (it shows "not secure" or hangs), so when you tap "Continue with Google" the
-  app opens the official site in Chrome (Custom Tab) or your default browser instead. Sign in with Google there; the
-  session stays saved in that browser and, from then on, launching the app opens the site there. You can still sign
-  in with email and password inside the app itself (no error dialogs are shown). To return to the in-app view, clear
-  the app's data in Android settings.
-- Links that would open a new tab and popups open inside the app (site, Stripe, Cloudflare) or in the phone browser
-  (other sites). Session cookies, including third-party ones, are kept so you stay signed in.
+- **How it starts:** the app opens the official site in the phone's real browser (Chrome Custom Tab, or your default
+  browser). The first time it goes straight to the official "Continue with Google" sign-in, where you sign in and
+  accept Google's permissions. The session stays saved in that browser, so from then on launching the app opens the
+  site already signed in, with the account ready.
+- Why the browser: Google blocks its sign-in page inside embedded browsers such as the app's WebView (it shows
+  "not secure" or hangs), and the session cookie belongs to the browser that signed in, so it cannot be copied into
+  an in-app WebView. No error dialogs are shown.
+- If the phone has no browser installed at all, the app falls back to its integrated WebView (email and password
+  sign-in works there). Sign-in, Stripe payments, videos and chat all stay on the official site.
 
 ## Where payments go
 

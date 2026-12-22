@@ -3,8 +3,9 @@
 Cliente de escritorio nativo y ligero para **https://itsukistudyclub.com/** hecho en Rust
 (`tao` + `wry` / WebView2). No es Electron: el ejecutable pesa **~1 MB** y el instalador **~0.9 MB**.
 
-También hay una **app para Android (experiment)** en [`mobile/`](mobile/), hecha en Rust + [Tauri v2](https://v2.tauri.app/)
-con el WebView del sistema. El APK pesa **~6 MB** y solo carga el sitio oficial (y sus páginas de login / Stripe).
+También hay una **app para Android (experiment)** en [`mobile/`](mobile/), hecha en Rust + [Tauri v2](https://v2.tauri.app/).
+El APK pesa **~6 MB** y abre el sitio oficial en el navegador del teléfono (con WebView integrado como respaldo), así
+el login con Google funciona y la sesión queda iniciada.
 
 ## Qué hace
 
@@ -60,22 +61,21 @@ makensis installer.nsi
 
 ## Android (experiment)
 
-- Descarga `ItsukiStudyClub-Android-1.0.2.apk` desde la página de [Releases](../../releases) y ábrelo en el teléfono.
+- Descarga `ItsukiStudyClub-Android-1.1.0.apk` desde la página de [Releases](../../releases) y ábrelo en el teléfono.
 - Android pedirá permitir instalar apps desconocidas para el navegador/archivos: acéptalo, instala y listo.
 - **Android 7.0+ (API 24), teléfonos arm64** (la mayoría de los teléfonos de los últimos años). Unos 6 MB.
 - Solo pide permiso de Internet. Está firmado con clave propia (no es de Google Play), así que Play Protect puede
   avisar: toca "Instalar de todos modos" / "Más detalles" → "Instalar de todos modos".
-- La app abre `https://itsukistudyclub.com/` en el WebView del sistema. Los enlaces a otras webs se abren en el
-  navegador; el login, los pagos con Stripe, los videos y el chat siguen siendo los del sitio oficial.
-- **El inicio de sesión con Google funciona a través del navegador real del teléfono.** Google no permite su página
-  de login dentro de navegadores integrados como el WebView de esta app (dice "no seguro" o se queda cargando), así
-  que al tocar "Continue with Google" la app abre el sitio oficial en Chrome (pestaña personalizada) o tu navegador
-  predeterminado. Inicia sesión con Google ahí: la sesión queda guardada en ese navegador y, a partir de entonces, la
-  app abre el sitio ahí al abrirla. También puedes seguir iniciando sesión con correo y contraseña dentro de la app
-  (sin avisos de error). Para volver a la vista integrada, borra los datos de la app en Ajustes de Android.
-- Los enlaces que abren pestaña nueva y las ventanas emergentes se abren dentro de la app (sitio, Stripe, Cloudflare)
-  o en el navegador del teléfono (otras webs). Las cookies de sesión, incluidas las de terceros, se conservan para que
-  sigas con la sesión iniciada.
+- **Cómo arranca:** la app abre el sitio oficial en el navegador real del teléfono (pestaña personalizada de Chrome
+  o tu navegador predeterminado). La primera vez entra directo al inicio de sesión oficial "Continue with Google",
+  donde inicias sesión y aceptas los permisos de Google. La sesión queda guardada en ese navegador, así que a partir
+  de ahí, al abrir la app se abre el sitio ya con la sesión iniciada y la cuenta lista.
+- Por qué el navegador: Google bloquea su página de inicio de sesión dentro de navegadores integrados como el
+  WebView de la app (dice "no seguro" o se queda cargando), y la cookie de sesión pertenece al navegador donde
+  iniciaste sesión, así que no se puede copiar a un WebView dentro de la app. No se muestra ningún aviso de error.
+- Si el teléfono no tiene ningún navegador instalado, la app usa su WebView integrado como respaldo (ahí funciona el
+  inicio de sesión con correo y contraseña). El login, los pagos con Stripe, los videos y el chat siguen siendo los
+  del sitio oficial.
 
 ## Aviso importante
 

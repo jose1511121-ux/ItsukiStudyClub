@@ -64,20 +64,16 @@ class MainActivity : TauriActivity() {
   /**
    * Google blocks its sign-in page inside embedded WebViews (it shows "not secure"
    * or hangs), so the Google flow is opened in the phone's real browser instead.
-   * That browser keeps the session, so from now on the app opens the site there.
+   * Normal launches go straight to the browser from LauncherActivity; this only
+   * runs in the fallback shell when no browser is installed.
    */
   internal fun handOffGoogleLogin(clickedUrl: String? = null) {
-    val prefs = getSharedPreferences(LauncherActivity.PREFS_NAME, MODE_PRIVATE)
     val target = if (clickedUrl != null && isSiteGoogleEndpoint(clickedUrl)) {
       clickedUrl
     } else {
       BrowserTabs.GOOGLE_LOGIN
     }
-    prefs.edit().putBoolean(LauncherActivity.KEY_BROWSER_MODE, true).apply()
-    if (BrowserTabs.open(this, target)) {
-      finish()
-    } else {
-      prefs.edit().putBoolean(LauncherActivity.KEY_BROWSER_MODE, false).apply()
+    if (!BrowserTabs.open(this, target)) {
       Toast.makeText(this, "No browser available to sign in with Google", Toast.LENGTH_LONG).show()
     }
   }
