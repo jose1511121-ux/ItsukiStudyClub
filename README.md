@@ -78,6 +78,9 @@ checkbox). It installs per user, without administrator rights.
 
 ## Install
 
+- Download `ItsukiStudyClub-Setup-1.0.6.exe` from the [Releases page](../../releases) and run it. It is not code-signed,
+  so Windows SmartScreen may warn: click "More info" → "Run anyway".
+- **Windows 10/11 x64 only.** There is no Linux or macOS build: the app uses WebView2, which is a Windows component.
 - Run `ItsukiStudyClub-Setup-<version>.exe`.
 - Program: `%LOCALAPPDATA%\Programs\Itsuki Study Club\`
 - Shortcuts: Desktop and Start Menu
