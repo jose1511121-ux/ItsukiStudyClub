@@ -63,9 +63,11 @@ class MainActivity : TauriActivity() {
 
   /**
    * Google blocks its sign-in page inside embedded WebViews (it shows "not secure"
-   * or hangs), so the Google flow is opened in the phone's real browser instead.
-   * Normal launches go straight to the browser from LauncherActivity; this only
-   * runs in the fallback shell when no browser is installed.
+   * or hangs), so the Google flow is opened in the phone's real browser instead
+   * (Chrome Custom Tab). The app stays open behind the browser and you come back
+   * to it with Back. The browser's session cannot be read by the app, so to be
+   * signed in inside the app use email + password (Google-created accounts can
+   * set one with "Forgot password?" and their recovery code).
    */
   internal fun handOffGoogleLogin(clickedUrl: String? = null) {
     val target = if (clickedUrl != null && isSiteGoogleEndpoint(clickedUrl)) {
